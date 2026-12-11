@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="icons/dittux.png">dittux.png</file>
+        <file alias="icons/tray.png">tray.png</file>
+    </qresource>
+</RCC>
