@@ -32,6 +32,7 @@ private:
     void deleteCurrent();
     void showContextMenu(const QPoint &pos);
     bool handleKey(QKeyEvent *event);
+    void hideIfOutside();
 
     Database *m_db;
     ClipListModel *m_model;

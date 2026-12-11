@@ -163,3 +163,5 @@ void pasteToPreviousApp() {} // the clip is on the clipboard: the user presses C
 void activateSelf() {}
 void prepareFloatingWindow(QWidget *) {}
 bool accessibilityTrusted(bool) { return true; }
+void startOutsideClickMonitor(std::function<void()>) {}
+void stopOutsideClickMonitor() {}

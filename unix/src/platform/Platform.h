@@ -4,6 +4,7 @@
 #include <QKeySequence>
 #include <QList>
 #include <QObject>
+#include <functional>
 #include <memory>
 
 class QWidget;
@@ -51,3 +52,9 @@ void pasteToPreviousApp();     // re-activate it and send Cmd+V (macOS)
 void activateSelf();
 void prepareFloatingWindow(QWidget *widget);
 bool accessibilityTrusted(bool prompt);
+
+// Calls onClick (on the Qt main thread) whenever the user clicks in another
+// application's window. Needed on macOS, where clicking elsewhere does not
+// reliably deactivate a floating tool window. No-op on Linux.
+void startOutsideClickMonitor(std::function<void()> onClick);
+void stopOutsideClickMonitor();

@@ -66,6 +66,12 @@ QuickPasteWindow::QuickPasteWindow(Database *db, QWidget *parent)
     connect(m_list, &QListView::doubleClicked, this, [this](const QModelIndex &i) { pasteRow(i.row()); });
     connect(m_list, &QWidget::customContextMenuRequested, this, &QuickPasteWindow::showContextMenu);
 
+    // Clicking another app's window makes ours inactive: close, like Ditto.
+    connect(qApp, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+        if (state != Qt::ApplicationActive)
+            hideIfOutside();
+    });
+
     m_model->reload();
 }
 
@@ -103,6 +109,14 @@ void QuickPasteWindow::showAtCursor()
     raise();
     activateWindow();
     m_search->setFocus();
+
+    startOutsideClickMonitor([this] { hideIfOutside(); });
+}
+
+void QuickPasteWindow::hideIfOutside()
+{
+    if (isVisible() && !m_menuOpen)
+        hide();
 }
 
 void QuickPasteWindow::selectRow(int row)
@@ -233,13 +247,14 @@ void QuickPasteWindow::changeEvent(QEvent *event)
     if (event->type() == QEvent::ActivationChange && isVisible()) {
         if (isActiveWindow())
             m_wasActive = true;
-        else if (m_wasActive && !m_menuOpen)
-            hide();
+        else if (m_wasActive)
+            hideIfOutside();
     }
 }
 
 void QuickPasteWindow::hideEvent(QHideEvent *event)
 {
+    stopOutsideClickMonitor();
     Settings::setWindowSize(size());
     QWidget::hideEvent(event);
 }

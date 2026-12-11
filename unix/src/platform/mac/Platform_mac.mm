@@ -17,6 +17,7 @@
 namespace {
 
 NSRunningApplication *gPreviousApp = nil;
+id gClickMonitor = nil;
 
 QByteArray toQByteArray(NSData *data)
 {
@@ -236,4 +237,24 @@ void prepareFloatingWindow(QWidget *widget)
         return;
     window.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces | NSWindowCollectionBehaviorFullScreenAuxiliary;
     window.level = NSFloatingWindowLevel;
+}
+
+void stopOutsideClickMonitor()
+{
+    if (gClickMonitor) {
+        [NSEvent removeMonitor:gClickMonitor];
+        gClickMonitor = nil;
+    }
+}
+
+void startOutsideClickMonitor(std::function<void()> onClick)
+{
+    stopOutsideClickMonitor();
+    // A global monitor only sees events sent to other applications, so every
+    // event it reports is a click outside our window. Mouse events need no
+    // Accessibility permission.
+    gClickMonitor = [NSEvent addGlobalMonitorForEventsMatchingMask:(NSEventMaskLeftMouseDown | NSEventMaskRightMouseDown | NSEventMaskOtherMouseDown)
+                                                           handler:^(NSEvent *) {
+        QMetaObject::invokeMethod(qApp, onClick, Qt::QueuedConnection);
+    }];
 }
