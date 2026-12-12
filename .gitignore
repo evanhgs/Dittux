@@ -75,3 +75,4 @@ Debug/portable
 /x64
 
 unix/build/
+unix/build-release/
