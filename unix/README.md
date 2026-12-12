@@ -10,6 +10,30 @@ Le format de base de données est identique à celui de Ditto sous Windows (`Dit
 et noms de formats `CF_UNICODETEXT`, `PNG`, `HTML Format`, …) : une base Windows peut être ouverte telle quelle
 (les images `CF_DIB` sont affichées et collables).
 
+## Installation sur macOS (recommandé)
+
+Depuis le dépôt, une seule commande compile, embarque Qt, signe, installe et lance Dittux :
+
+```sh
+./unix/install-macos.command
+```
+
+On peut aussi double-cliquer sur `unix/install-macos.command` dans le Finder (il s'ouvre dans Terminal).
+
+Le script :
+1. installe si besoin `cmake`, `ninja` et `qt` avec Homebrew ;
+2. compile en Release dans `unix/build-release/` et lance les tests ;
+3. embarque Qt dans l'app (`macdeployqt`), qui ne dépend alors plus de Homebrew ;
+4. signe l'app « ad hoc » (identifiant `fr.dittux.app`) ;
+5. ferme Dittux s'il tourne et copie l'app dans `/Applications/Dittux.app` ;
+6. crée `~/Library/LaunchAgents/fr.dittux.app.plist` pour lancer Dittux à chaque ouverture de session ;
+7. ouvre Dittux avec sa fenêtre affichée.
+
+Il peut être relancé autant de fois que voulu (mise à jour après un `git pull`). Options :
+
+- `--no-autostart` : installe sans lancement automatique (et retire celui qui existait) ;
+- `--uninstall` : ferme et supprime l'app et le lancement automatique. L'historique est conservé.
+
 ## Compilation
 
 Prérequis : CMake ≥ 3.21, Ninja, un compilateur C++20, Qt 6.4 ou plus (Widgets, Network, Test).
@@ -26,7 +50,7 @@ open unix/build/Dittux.app
 ```
 
 Le bundle est signé « ad hoc » (`codesign -s -`, identifiant `fr.dittux.app`) à la fin de la compilation.
-Il utilise les bibliothèques Qt de Homebrew (pas de `macdeployqt` pour l'instant) : il n'est pas redistribuable en l'état.
+Ce build de développement utilise les bibliothèques Qt de Homebrew ; `install-macos.command` produit une app autonome.
 L'application n'a pas d'icône dans le Dock (`LSUIElement`) : elle vit dans la barre des menus.
 
 ### Linux
@@ -44,7 +68,6 @@ Pour la surveillance du presse-papiers sous Wayland, installer `wl-clipboard` (`
 ## Utilisation
 
 - Raccourci par défaut : `Cmd+\`` sur macOS, `Ctrl+\`` sous Linux (comme Ditto). Modifiable via l'icône de la barre des menus → « Change hotkey… ».
-  Il se change depuis le menu de l'icône (« Change hotkey… »).
 - Dans la fenêtre : taper pour filtrer ; ↑ ↓ PgUp PgDn Début Fin pour naviguer ; Entrée ou double-clic pour coller ;
   Échap pour fermer ; Cmd/Ctrl+1…9 colle directement la ligne N ; Maj+Suppr ou Cmd/Ctrl+Retour arrière supprime le clip ;
   clic droit : Coller / Supprimer.
