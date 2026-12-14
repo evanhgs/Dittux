@@ -113,7 +113,14 @@ else()
     set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/evanhgs/Dittux")
     set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Dittux <https://github.com/evanhgs/Dittux>")
     set(CPACK_DEBIAN_PACKAGE_SECTION utils)
-    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    # Written by hand rather than with dpkg-shlibdeps: Qt runtime packages are
+    # named libqt6*6t64 up to Ubuntu 24.04 / Debian 13 but libqt6*6 later, and
+    # one package must install on both.
+    set(DITTUX_QT_DEPS "")
+    foreach(mod core gui network widgets)
+        string(APPEND DITTUX_QT_DEPS ", libqt6${mod}6t64 (>= 6.4) | libqt6${mod}6 (>= 6.4)")
+    endforeach()
+    set(CPACK_DEBIAN_PACKAGE_DEPENDS "libc6 (>= 2.34), libstdc++6 (>= 12), libgcc-s1${DITTUX_QT_DEPS}")
     set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "wl-clipboard, qt6-wayland")
     set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
     set(CPACK_STRIP_FILES ON)

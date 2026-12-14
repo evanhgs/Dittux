@@ -52,6 +52,13 @@ void quitRunning(const QString &serverName)
 
 int main(int argc, char *argv[])
 {
+    // Before QApplication: works without a display or platform plugin.
+    for (int i = 1; i < argc; ++i) {
+        if (qstrcmp(argv[i], "--version") == 0) {
+            printf("Dittux %s\n", DITTUX_VERSION);
+            return 0;
+        }
+    }
 #if defined(Q_OS_LINUX)
     // GNOME (mutter) offers no Wayland protocol to watch the clipboard from the
     // background, but keeps the XWayland selection in sync and XFixes reports
@@ -76,11 +83,6 @@ int main(int argc, char *argv[])
     const QStringList args = app.arguments().mid(1);
     const bool showRequested = args.isEmpty() || args.contains(QStringLiteral("--show"));
     const QString serverName = instanceName();
-
-    if (args.contains(QStringLiteral("--version"))) {
-        printf("Dittux %s\n", DITTUX_VERSION);
-        return 0;
-    }
 
     // "dittux --uninstall": undo everything Dittux set up by itself. History is kept.
     if (args.contains(QStringLiteral("--uninstall"))) {
