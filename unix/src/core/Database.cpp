@@ -349,6 +349,35 @@ bool Database::deleteClip(qint64 id)
     return tx.commit();
 }
 
+qint64 Database::deleteAll()
+{
+    if (!m_db)
+        return -1;
+    qint64 deleted = 0;
+    {
+        Transaction tx(m_db);
+        Stmt del(m_db, "DELETE FROM Main WHERE bIsGroup = 0");
+        if (!tx.active() || !del.run()) {
+            setError("delete all");
+            return -1;
+        }
+        deleted = sqlite3_changes(m_db);
+        Stmt purge(m_db, "DELETE FROM MainDeletes");
+        if (!purge.run()) {
+            setError("purge");
+            return -1;
+        }
+        if (!tx.commit()) {
+            setError("commit");
+            return -1;
+        }
+    }
+    // Once the statements are finalized: VACUUM rewrites the file without the freed pages.
+    if (sqlite3_exec(m_db, "VACUUM", nullptr, nullptr, nullptr) != SQLITE_OK)
+        setError("vacuum");
+    return deleted;
+}
+
 QList<ClipFormat> Database::loadFormats(qint64 id, const QStringList &onlyNames) const
 {
     QList<ClipFormat> out;

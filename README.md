@@ -110,8 +110,11 @@ chaque version (`SHA256SUMS.txt`). L'avertissement n'apparaît qu'au premier lan
 - **Naviguer** : ↑ ↓, Page préc./suiv., Début, Fin. **Fermer** : Échap ou clic en dehors.
 - **Coller la ligne N** : Ctrl+1 … Ctrl+9 (Cmd sur Mac).
 - **Supprimer un clip** : Maj+Suppr, ou clic droit → Supprimer.
+- **Vider tout l'historique** : Ctrl+Maj+Suppr, clic droit → Tout supprimer…, ou icône → Supprimer tous les clips…
+  (une confirmation est demandée, puis le fichier est compacté pour que rien ne reste sur le disque).
+  Sous Windows : Ctrl+A dans la liste, puis Suppr.
 - **Icône** (barre des menus / zone de notification) : afficher, mettre la capture en pause, changer le raccourci,
-  lancement à l'ouverture de session, quitter.
+  lancement à l'ouverture de session, tout supprimer, quitter.
 - Les mots de passe copiés depuis un gestionnaire de mots de passe ne sont pas enregistrés.
 
 ¹ Sous Linux Wayland, une application n'a pas le droit de simuler une frappe clavier : Dittux place le clip dans le
@@ -130,7 +133,7 @@ Il peut être copié d'une machine à l'autre.
 - **Linux** : `dittux --uninstall` (ou `~/.local/bin/Dittux.AppImage --uninstall`) retire le démarrage automatique,
   le raccourci et l'AppImage ; pour le paquet : `sudo apt remove dittux`.
 
-L'historique n'est jamais supprimé automatiquement.
+L'historique n'est jamais supprimé par la désinstallation.
 
 ---
 

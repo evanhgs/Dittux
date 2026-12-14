@@ -34,6 +34,9 @@ public:
     qint64 insertClip(const QList<ClipFormat> &formats, int maxClips = 500);
     QList<ClipFormat> loadFormats(qint64 id, const QStringList &onlyNames = {}) const;
     bool deleteClip(qint64 id);
+    // Deletes every clip (groups excepted) and compacts the file so the
+    // deleted data does not linger on disk. Returns the number deleted, or -1.
+    qint64 deleteAll();
 
     QList<ClipRow> list(const QString &search, int limit, int offset) const;
     qint64 clipCount() const;

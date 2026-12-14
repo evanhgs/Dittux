@@ -15,6 +15,8 @@ TrayIcon::TrayIcon(QObject *parent)
     m_autostart = m_menu->addAction(tr("Launch at login"));
     m_autostart->setCheckable(true);
     m_menu->addSeparator();
+    QAction *clear = m_menu->addAction(tr("Delete all clips…"));
+    m_menu->addSeparator();
     QAction *quit = m_menu->addAction(tr("Quit"));
     quit->setMenuRole(QAction::NoRole);
 
@@ -22,6 +24,7 @@ TrayIcon::TrayIcon(QObject *parent)
     connect(m_pause, &QAction::toggled, this, &TrayIcon::pauseToggled);
     connect(m_autostart, &QAction::toggled, this, &TrayIcon::launchAtLoginToggled);
     connect(hotkey, &QAction::triggered, this, &TrayIcon::changeHotkeyRequested);
+    connect(clear, &QAction::triggered, this, &TrayIcon::clearHistoryRequested);
     connect(quit, &QAction::triggered, this, &TrayIcon::quitRequested);
 
     m_tray.setIcon(QIcon(QStringLiteral(":/icons/tray.png")));

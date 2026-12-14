@@ -21,6 +21,7 @@ signals:
     void pauseToggled(bool paused);
     void launchAtLoginToggled(bool enabled);
     void changeHotkeyRequested();
+    void clearHistoryRequested();
     void quitRequested();
 
 private:

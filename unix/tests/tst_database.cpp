@@ -171,6 +171,26 @@ private slots:
         QVERIFY(m_db.loadFormats(a).isEmpty());
     }
 
+    void deleteAllEmptiesHistory()
+    {
+        for (int i = 0; i < 5; ++i)
+            m_db.insertClip(textClip(QStringLiteral("clip %1").arg(i)));
+        const qint64 sticky = m_db.insertClip(textClip(QStringLiteral("protected")));
+        QVERIFY(m_db.exec(QStringLiteral("UPDATE Main SET lDontAutoDelete=1 WHERE lID=%1").arg(sticky)));
+
+        QCOMPARE(m_db.deleteAll(), 6);
+        QCOMPARE(m_db.clipCount(), 0);
+        QCOMPARE(m_db.scalar(QStringLiteral("SELECT COUNT(*) FROM Data")), 0);
+        QCOMPARE(m_db.scalar(QStringLiteral("SELECT COUNT(*) FROM MainDeletes")), 0);
+        QVERIFY(m_db.list(QString(), 10, 0).isEmpty());
+
+        // The database stays usable afterwards.
+        QVERIFY(m_db.insertClip(textClip(QStringLiteral("after"))) > 0);
+        QCOMPARE(m_db.clipCount(), 1);
+        QCOMPARE(m_db.deleteAll(), 1);
+        QCOMPARE(m_db.deleteAll(), 0);
+    }
+
     void pruneToLimit()
     {
         for (int i = 0; i < 10; ++i)
