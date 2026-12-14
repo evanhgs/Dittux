@@ -34,6 +34,24 @@ Il peut être relancé autant de fois que voulu (mise à jour après un `git pul
 - `--no-autostart` : installe sans lancement automatique (et retire celui qui existait) ;
 - `--uninstall` : ferme et supprime l'app et le lancement automatique. L'historique est conservé.
 
+## Installation sur Linux (Ubuntu / Debian, recommandé)
+
+Depuis le dépôt, une seule commande installe les dépendances (apt), compile, teste, installe et lance Dittux :
+
+```sh
+./unix/install-linux.sh
+```
+
+Le script :
+1. installe si besoin `cmake`, `ninja-build`, `g++`, `qt6-base-dev`, `qt6-wayland`, `libgl-dev`, `wl-clipboard` (sudo) ;
+2. compile en Release dans `unix/build-release/` et lance les tests ;
+3. ferme Dittux s'il tourne et l'installe dans `~/.local` (pas de sudo) : `~/.local/bin/dittux`, lanceur
+   `~/.local/share/applications/fr.dittux.app.desktop` et son icône ;
+4. crée `~/.config/autostart/fr.dittux.app.desktop` pour lancer Dittux à chaque ouverture de session ;
+5. ouvre Dittux ; au démarrage, l'app enregistre son raccourci global comme raccourci personnalisé GNOME.
+
+Options : `--no-autostart`, `--uninstall` (retire aussi le raccourci GNOME ; l'historique est conservé).
+
 ## Compilation
 
 Prérequis : CMake ≥ 3.21, Ninja, un compilateur C++20, Qt 6.4 ou plus (Widgets, Network, Test).
@@ -67,7 +85,7 @@ Pour la surveillance du presse-papiers sous Wayland, installer `wl-clipboard` (`
 
 ## Utilisation
 
-- Raccourci par défaut : `Cmd+\`` sur macOS, `Ctrl+\`` sous Linux (comme Ditto). Modifiable via l'icône de la barre des menus → « Change hotkey… ».
+- Raccourci par défaut : `Cmd+\`` sur macOS, `Ctrl+ù` sous Linux (clavier AZERTY). Modifiable via l'icône de la barre des menus → « Change hotkey… ».
 - Dans la fenêtre : taper pour filtrer ; ↑ ↓ PgUp PgDn Début Fin pour naviguer ; Entrée ou double-clic pour coller ;
   Échap pour fermer ; Cmd/Ctrl+1…9 colle directement la ligne N ; Maj+Suppr ou Cmd/Ctrl+Retour arrière supprime le clip ;
   clic droit : Coller / Supprimer.
@@ -88,16 +106,20 @@ l'autorisation **Réglages Système → Confidentialité et sécurité → Acces
 - Si l'application est recompilée avec une autre signature, macOS peut redemander l'autorisation (supprimer l'entrée
   puis la rajouter).
 
-## Limites sous Wayland
+## Linux : GNOME / Wayland
 
-- **Pas de raccourci global** : Wayland interdit à une application d'intercepter des touches globalement.
-  Créer un raccourci dans les réglages du bureau (GNOME : Clavier → Raccourcis personnalisés ; KDE : Raccourcis)
-  qui exécute `dittux --show`.
+- **Raccourci global** : Wayland interdit à une application d'intercepter des touches globalement. Sous GNOME
+  (Wayland ou X11), Dittux crée lui-même un raccourci personnalisé (`gsettings`, entrée « Dittux » dans
+  Paramètres → Clavier → Raccourcis personnalisés) qui exécute `dittux --show` ; « Change hotkey… » le met à jour.
+  Ailleurs (KDE, Sway…), créer soi-même un raccourci qui exécute `dittux --show`.
+- **Presse-papiers** : GNOME n'a pas le protocole « data-control » (`wl-paste --watch` y échoue) et une application
+  Wayland n'est prévenue d'un changement de presse-papiers que si elle a le focus. Sous GNOME Wayland, Dittux
+  tourne donc via XWayland (`QT_QPA_PLATFORM=xcb`, comme CopyQ) : XFixes signale chaque copie.
+  `QT_QPA_PLATFORM=wayland` force le Wayland natif (avec `wl-paste --watch` sur KDE / wlroots).
 - **Pas de collage automatique** : `pasteToPreviousApp` ne fait rien ; le clip est mis dans le presse-papiers,
   appuyer ensuite sur Ctrl+V.
-- Pas de mémorisation de la fenêtre précédente, et le placement de la fenêtre « au curseur » dépend du compositeur
-  (certains l'ignorent). La fenêtre se ferme avec Échap ou quand elle perd le focus (si le compositeur le signale).
-- La surveillance utilise `wl-paste --watch` ; sans `wl-paste`, ou hors Wayland, Dittux utilise `QClipboard`.
+- Le placement de la fenêtre « au curseur » dépend du compositeur. La fenêtre se ferme avec Échap ou quand elle
+  perd le focus.
 
 ## Feuille de route
 

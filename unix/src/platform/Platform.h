@@ -24,6 +24,8 @@ signals:
     void changed(QList<ClipFormat> formats);
 
 private:
+    void startQClipboard();
+
     struct Impl;
     std::unique_ptr<Impl> d;
 };

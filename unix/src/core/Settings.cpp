@@ -1,6 +1,7 @@
 #include "Settings.h"
 
 #include <QDir>
+#include <QKeySequence>
 #include <QSettings>
 #include <QStandardPaths>
 
@@ -16,9 +17,13 @@ namespace Settings {
 
 QString defaultHotkey()
 {
-    // Qt maps "Ctrl" to the Command key on macOS, so this is Cmd+` there
-    // and Ctrl+` (Ditto's default) elsewhere.
+#if defined(Q_OS_MACOS)
+    // Qt maps "Ctrl" to the Command key on macOS, so this is Cmd+`.
     return QStringLiteral("Ctrl+`");
+#else
+    // Ctrl+ù (French AZERTY keyboard).
+    return QKeySequence(Qt::CTRL | Qt::Key_Ugrave).toString(QKeySequence::PortableText);
+#endif
 }
 
 QString hotkey() { return store().value(QStringLiteral("hotkey"), defaultHotkey()).toString(); }

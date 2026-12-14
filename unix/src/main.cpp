@@ -23,12 +23,26 @@ QString instanceName()
 
 int main(int argc, char *argv[])
 {
+#if defined(Q_OS_LINUX)
+    // GNOME (mutter) offers no Wayland protocol to watch the clipboard from the
+    // background, but keeps the XWayland selection in sync and XFixes reports
+    // every change to X clients: run through XWayland there (like CopyQ).
+    // QT_QPA_PLATFORM=wayland still forces native Wayland.
+    if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM") && !qEnvironmentVariableIsEmpty("DISPLAY")
+        && qEnvironmentVariable("XDG_SESSION_TYPE") == QStringLiteral("wayland")
+        && qEnvironmentVariable("XDG_CURRENT_DESKTOP").contains(QStringLiteral("GNOME"), Qt::CaseInsensitive))
+        qputenv("QT_QPA_PLATFORM", "xcb");
+#endif
     QApplication app(argc, argv);
     // No organization name: keeps AppDataLocation at .../Dittux (QSettings gets its own org explicitly).
     QApplication::setApplicationName(QStringLiteral("Dittux"));
     QApplication::setApplicationVersion(QStringLiteral(DITTUX_VERSION));
     QApplication::setQuitOnLastWindowClosed(false);
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/icons/dittux.png")));
+#if defined(Q_OS_LINUX)
+    // Wayland app_id: lets the desktop match fr.dittux.app.desktop (name, icon).
+    QGuiApplication::setDesktopFileName(QStringLiteral("fr.dittux.app"));
+#endif
 
     const QStringList args = app.arguments().mid(1);
     const bool showRequested = args.isEmpty() || args.contains(QStringLiteral("--show"));
@@ -40,7 +54,12 @@ int main(int argc, char *argv[])
         probe.connectToServer(serverName);
         if (probe.waitForConnected(300)) {
             if (showRequested) {
-                probe.write("show\n");
+                // Forward the Wayland activation token (set by the desktop when it runs
+                // our shortcut command) so the running instance may take the focus.
+                QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
+                if (token.isEmpty())
+                    token = qgetenv("DESKTOP_STARTUP_ID");
+                probe.write("show " + token + "\n");
                 probe.waitForBytesWritten(1000);
             }
             return 0;
@@ -95,13 +114,20 @@ int main(int argc, char *argv[])
 
     QObject::connect(&server, &QLocalServer::newConnection, &app, [&] {
         while (QLocalSocket *client = server.nextPendingConnection()) {
-            QObject::connect(client, &QLocalSocket::readyRead, client, [&window, client] {
-                if (client->readAll().contains("show"))
+            auto handle = [&window, client] {
+                while (client->canReadLine()) {
+                    const QByteArray line = client->readLine().trimmed();
+                    if (!line.startsWith("show"))
+                        continue;
+                    const QByteArray token = line.mid(4).trimmed();
+                    if (!token.isEmpty())
+                        qputenv("XDG_ACTIVATION_TOKEN", token); // consumed by Qt's Wayland plugin
                     window.showAtCursor();
-            });
+                }
+            };
+            QObject::connect(client, &QLocalSocket::readyRead, client, handle);
             QObject::connect(client, &QLocalSocket::disconnected, client, &QObject::deleteLater);
-            if (client->bytesAvailable() && client->readAll().contains("show"))
-                window.showAtCursor();
+            handle();
         }
     });
 
