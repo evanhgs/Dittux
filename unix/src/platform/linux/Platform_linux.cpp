@@ -1,7 +1,7 @@
 #include "platform/Platform.h"
+#include "platform/Autostart.h"
 
 #include <QClipboard>
-#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QHash>
 #include <QGuiApplication>
@@ -321,7 +321,7 @@ bool HotkeyManager::setHotkey(const QKeySequence &sequence)
     }
 
     const QString schema = kMediaKeys + QStringLiteral(".custom-keybinding:") + kCustomPath;
-    const QString command = shellQuote(QCoreApplication::applicationFilePath()) + QStringLiteral(" --show");
+    const QString command = shellQuote(Autostart::launcherPath()) + QStringLiteral(" --show");
     const QList<QPair<QString, QString>> values = {
         {QStringLiteral("name"), QStringLiteral("Dittux")},
         {QStringLiteral("command"), command},
@@ -335,6 +335,27 @@ bool HotkeyManager::setHotkey(const QKeySequence &sequence)
             return false;
     }
     return true;
+}
+
+void removeGlobalHotkey()
+{
+    if (!gnomeShortcutsAvailable())
+        return;
+    const QString listOut = gsettings({QStringLiteral("get"), kMediaKeys, QStringLiteral("custom-keybindings")});
+    QStringList items;
+    bool found = false;
+    static const QRegularExpression quoted(QStringLiteral("'([^']*)'"));
+    for (auto it = quoted.globalMatch(listOut); it.hasNext();) {
+        const QString path = it.next().captured(1);
+        if (path == kCustomPath)
+            found = true;
+        else
+            items << gvString(path);
+    }
+    if (found)
+        gsettings({QStringLiteral("set"), kMediaKeys, QStringLiteral("custom-keybindings"),
+                   QLatin1Char('[') + items.join(QStringLiteral(", ")) + QLatin1Char(']')});
+    gsettings({QStringLiteral("reset-recursively"), kMediaKeys + QStringLiteral(".custom-keybinding:") + kCustomPath});
 }
 
 // ------------------------------------------------------------ free functions

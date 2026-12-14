@@ -1,5 +1,6 @@
 #include "core/Database.h"
 #include "core/Settings.h"
+#include "platform/Autostart.h"
 #include "platform/Platform.h"
 #include "ui/HotkeyDialog.h"
 #include "ui/QuickPasteWindow.h"
@@ -10,6 +11,8 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QMessageBox>
+#include <QProcess>
+#include <QThread>
 
 namespace {
 QString instanceName()
@@ -18,6 +21,32 @@ QString instanceName()
     if (user.isEmpty())
         user = qEnvironmentVariable("USERNAME");
     return QStringLiteral("dittux-") + user;
+}
+
+// Sends one command line to the running instance; false if none is running.
+bool sendToRunning(const QString &serverName, const QByteArray &line)
+{
+    QLocalSocket probe;
+    probe.connectToServer(serverName);
+    if (!probe.waitForConnected(300))
+        return false;
+    probe.write(line + "\n");
+    probe.waitForBytesWritten(1000);
+    return true;
+}
+
+// Asks the running instance to quit and waits until it is gone.
+void quitRunning(const QString &serverName)
+{
+    if (!sendToRunning(serverName, "quit"))
+        return;
+    for (int i = 0; i < 40; ++i) {
+        QThread::msleep(100);
+        QLocalSocket probe;
+        probe.connectToServer(serverName);
+        if (!probe.waitForConnected(100))
+            return;
+    }
 }
 } // namespace
 
@@ -46,24 +75,43 @@ int main(int argc, char *argv[])
 
     const QStringList args = app.arguments().mid(1);
     const bool showRequested = args.isEmpty() || args.contains(QStringLiteral("--show"));
+    const QString serverName = instanceName();
+
+    if (args.contains(QStringLiteral("--version"))) {
+        printf("Dittux %s\n", DITTUX_VERSION);
+        return 0;
+    }
+
+    // "dittux --uninstall": undo everything Dittux set up by itself. History is kept.
+    if (args.contains(QStringLiteral("--uninstall"))) {
+        quitRunning(serverName);
+        removeGlobalHotkey();
+        Autostart::uninstall();
+        QMessageBox::information(nullptr, QObject::tr("Dittux"),
+                                 QObject::tr("Dittux has been uninstalled. Your clip history is kept in:\n%1")
+                                     .arg(Settings::dbPath()));
+        return 0;
+    }
+
+#if defined(Q_OS_LINUX)
+    // Started from a downloaded AppImage: install it (or update the installed
+    // copy), then run the installed copy instead.
+    if (const QString installed = Autostart::installAppImage(); !installed.isEmpty()) {
+        quitRunning(serverName);
+        QProcess::startDetached(installed, {QStringLiteral("--show")});
+        return 0;
+    }
+#endif
 
     // Single instance: forward "show" to the running one.
-    const QString serverName = instanceName();
     {
-        QLocalSocket probe;
-        probe.connectToServer(serverName);
-        if (probe.waitForConnected(300)) {
-            if (showRequested) {
-                // Forward the Wayland activation token (set by the desktop when it runs
-                // our shortcut command) so the running instance may take the focus.
-                QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
-                if (token.isEmpty())
-                    token = qgetenv("DESKTOP_STARTUP_ID");
-                probe.write("show " + token + "\n");
-                probe.waitForBytesWritten(1000);
-            }
+        // Forward the Wayland activation token (set by the desktop when it runs
+        // our shortcut command) so the running instance may take the focus.
+        QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
+        if (token.isEmpty())
+            token = qgetenv("DESKTOP_STARTUP_ID");
+        if (sendToRunning(serverName, showRequested ? "show " + token : QByteArray("ping")))
             return 0;
-        }
     }
     QLocalServer::removeServer(serverName); // stale socket from a crash
     QLocalServer server;
@@ -76,6 +124,8 @@ int main(int argc, char *argv[])
                               QObject::tr("Cannot open the database:\n%1\n%2").arg(Settings::dbPath(), db.lastError()));
         return 1;
     }
+
+    Autostart::enableOnFirstRun();
 
     QuickPasteWindow window(&db);
 
@@ -97,6 +147,13 @@ int main(int argc, char *argv[])
     TrayIcon tray;
     tray.setHotkeyText(sequence.toString(QKeySequence::NativeText));
     tray.setPaused(Settings::paused());
+    tray.setLaunchAtLogin(Autostart::isEnabled());
+    QObject::connect(&tray, &TrayIcon::launchAtLoginToggled, &app, [&](bool enabled) {
+        if (!Autostart::setEnabled(enabled))
+            qWarning("Dittux: cannot change the launch at login setting");
+        Settings::setAutostartConfigured(true);
+        tray.setLaunchAtLogin(Autostart::isEnabled());
+    });
     QObject::connect(&tray, &TrayIcon::showRequested, &window, &QuickPasteWindow::showAtCursor);
     QObject::connect(&tray, &TrayIcon::pauseToggled, &app, [&](bool paused) {
         Settings::setPaused(paused);
@@ -117,6 +174,10 @@ int main(int argc, char *argv[])
             auto handle = [&window, client] {
                 while (client->canReadLine()) {
                     const QByteArray line = client->readLine().trimmed();
+                    if (line == "quit") {
+                        QCoreApplication::quit();
+                        return;
+                    }
                     if (!line.startsWith("show"))
                         continue;
                     const QByteArray token = line.mid(4).trimmed();

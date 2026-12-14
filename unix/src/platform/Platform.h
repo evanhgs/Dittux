@@ -48,6 +48,9 @@ private:
     std::unique_ptr<Impl> d;
 };
 
+// Removes the desktop shortcut registered by setHotkey (GNOME); no-op elsewhere.
+void removeGlobalHotkey();
+
 void writeClipboard(const QList<ClipFormat> &formats);
 void rememberFrontApp();       // remember the app that should receive the paste
 void pasteToPreviousApp();     // re-activate it and send Cmd+V (macOS)

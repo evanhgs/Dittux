@@ -12,12 +12,15 @@ TrayIcon::TrayIcon(QObject *parent)
     m_pause = m_menu->addAction(tr("Pause capture"));
     m_pause->setCheckable(true);
     QAction *hotkey = m_menu->addAction(tr("Change hotkey…"));
+    m_autostart = m_menu->addAction(tr("Launch at login"));
+    m_autostart->setCheckable(true);
     m_menu->addSeparator();
     QAction *quit = m_menu->addAction(tr("Quit"));
     quit->setMenuRole(QAction::NoRole);
 
     connect(m_show, &QAction::triggered, this, &TrayIcon::showRequested);
     connect(m_pause, &QAction::toggled, this, &TrayIcon::pauseToggled);
+    connect(m_autostart, &QAction::toggled, this, &TrayIcon::launchAtLoginToggled);
     connect(hotkey, &QAction::triggered, this, &TrayIcon::changeHotkeyRequested);
     connect(quit, &QAction::triggered, this, &TrayIcon::quitRequested);
 
@@ -48,4 +51,10 @@ void TrayIcon::setPaused(bool paused)
 {
     QSignalBlocker block(m_pause);
     m_pause->setChecked(paused);
+}
+
+void TrayIcon::setLaunchAtLogin(bool enabled)
+{
+    QSignalBlocker block(m_autostart);
+    m_autostart->setChecked(enabled);
 }

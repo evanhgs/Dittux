@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
-project(Dittux VERSION 0.1.0 LANGUAGES C CXX)
+# Version: unix/../VERSION (major.minor), plus the CI build number as patch.
+file(STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/../VERSION DITTUX_BASE_VERSION LIMIT_COUNT 1)
+set(DITTUX_BUILD_NUMBER 0 CACHE STRING "Build number (CI run number)")
+project(Dittux VERSION ${DITTUX_BASE_VERSION}.${DITTUX_BUILD_NUMBER} LANGUAGES C CXX)
 if(APPLE)
     enable_language(OBJCXX)
 endif()
@@ -55,6 +58,7 @@ dittux_warnings(dittux_core)
 set(DITTUX_SOURCES
     src/main.cpp
     src/platform/Platform.h
+    src/platform/Autostart.cpp src/platform/Autostart.h
     src/ui/ClipListModel.cpp src/ui/ClipListModel.h
     src/ui/ClipDelegate.cpp src/ui/ClipDelegate.h
     src/ui/QuickPasteWindow.cpp src/ui/QuickPasteWindow.h
@@ -95,7 +99,26 @@ else()
     list(APPEND DITTUX_SOURCES src/platform/linux/Platform_linux.cpp)
     add_executable(dittux ${DITTUX_SOURCES})
     set_target_properties(dittux PROPERTIES OUTPUT_NAME dittux)
-    install(TARGETS dittux RUNTIME DESTINATION bin)
+
+    include(GNUInstallDirs)
+    install(TARGETS dittux RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+    install(FILES packaging/linux/fr.dittux.app.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES resources/dittux.png DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/256x256/apps
+            RENAME fr.dittux.app.png)
+
+    # .deb package: cpack -G DEB (dependencies computed with dpkg-shlibdeps)
+    set(CPACK_PACKAGE_NAME dittux)
+    set(CPACK_PACKAGE_VENDOR "Dittux")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Clipboard history manager (Ditto for Linux)")
+    set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/evanhgs/Dittux")
+    set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Dittux <https://github.com/evanhgs/Dittux>")
+    set(CPACK_DEBIAN_PACKAGE_SECTION utils)
+    set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+    set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "wl-clipboard, qt6-wayland")
+    set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+    set(CPACK_STRIP_FILES ON)
+    set(CPACK_GENERATOR DEB)
+    include(CPack)
 endif()
 
 target_link_libraries(dittux PRIVATE dittux_core Qt6::Widgets Qt6::Network)

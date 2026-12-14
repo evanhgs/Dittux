@@ -42,6 +42,9 @@ void setWindowSize(const QSize &size) { store().setValue(QStringLiteral("windowS
 bool paused() { return store().value(QStringLiteral("paused"), false).toBool(); }
 void setPaused(bool p) { store().setValue(QStringLiteral("paused"), p); }
 
+bool autostartConfigured() { return store().value(QStringLiteral("autostartConfigured"), false).toBool(); }
+void setAutostartConfigured(bool done) { store().setValue(QStringLiteral("autostartConfigured"), done); }
+
 QString dbPath()
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);

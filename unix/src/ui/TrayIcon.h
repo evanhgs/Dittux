@@ -14,10 +14,12 @@ public:
 
     void setHotkeyText(const QString &nativeText);
     void setPaused(bool paused);
+    void setLaunchAtLogin(bool enabled);
 
 signals:
     void showRequested();
     void pauseToggled(bool paused);
+    void launchAtLoginToggled(bool enabled);
     void changeHotkeyRequested();
     void quitRequested();
 
@@ -26,4 +28,5 @@ private:
     QMenu *m_menu;
     QAction *m_show;
     QAction *m_pause;
+    QAction *m_autostart;
 };

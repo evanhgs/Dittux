@@ -131,6 +131,8 @@ void ClipboardWatcher::setPaused(bool paused) { d->paused = paused; }
 
 // ------------------------------------------------------------------ free functions
 
+void removeGlobalHotkey() {} // the Carbon hotkey goes away with the process
+
 void writeClipboard(const QList<ClipFormat> &formats)
 {
     NSPasteboard *pb = [NSPasteboard generalPasteboard];

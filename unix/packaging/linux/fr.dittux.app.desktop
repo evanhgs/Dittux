@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Dittux
+GenericName=Clipboard manager
+GenericName[fr]=Gestionnaire de presse-papiers
+Comment=Clipboard history
+Comment[fr]=Historique du presse-papiers
+Exec=dittux --show
+Icon=fr.dittux.app
+Terminal=false
+Categories=Utility;
+Keywords=clipboard;paste;history;ditto;presse-papiers;
+StartupNotify=false
+SingleMainWindow=true
