@@ -21,7 +21,7 @@ Tout ce que tu copies reste à portée de main : un raccourci, tu tapes trois le
 | Système | Télécharger | |
 |---|---|---|
 | **Windows** 10 / 11 | [**Dittux-Windows-Setup.exe**](https://github.com/evanhgs/Dittux/releases/latest/download/Dittux-Windows-Setup.exe) | assistant d'installation |
-| **macOS** 12 et + (Intel, Apple Silicon) | [**Dittux-macOS.dmg**](https://github.com/evanhgs/Dittux/releases/latest/download/Dittux-macOS.dmg) | glisser dans Applications |
+| **macOS** 13 et + (Intel, Apple Silicon) | [**Dittux-macOS.dmg**](https://github.com/evanhgs/Dittux/releases/latest/download/Dittux-macOS.dmg) | glisser dans Applications |
 | **Ubuntu / Debian** (Ubuntu 24.04 et +, Debian 13) | [**Dittux-Linux-amd64.deb**](https://github.com/evanhgs/Dittux/releases/latest/download/Dittux-Linux-amd64.deb) | double-clic → Installer |
 | **Autres Linux** (Fedora, Arch, openSUSE…) | [**Dittux-Linux-x86_64.AppImage**](https://github.com/evanhgs/Dittux/releases/latest/download/Dittux-Linux-x86_64.AppImage) | s'installe tout seul |
 
