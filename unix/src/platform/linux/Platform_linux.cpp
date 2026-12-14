@@ -233,7 +233,7 @@ QString keysymName(int key)
         {Qt::Key_Bar, QStringLiteral("bar")},           {Qt::Key_BraceRight, QStringLiteral("braceright")},
         {Qt::Key_AsciiTilde, QStringLiteral("asciitilde")}, {Qt::Key_twosuperior, QStringLiteral("twosuperior")},
         {Qt::Key_sterling, QStringLiteral("sterling")}, {Qt::Key_section, QStringLiteral("section")},
-        {Qt::Key_degree, QStringLiteral("degree")},     {Qt::Key_micro, QStringLiteral("mu")},
+        {Qt::Key_degree, QStringLiteral("degree")},     {0xb5 /* µ, Qt::Key_micro since 6.6 */, QStringLiteral("mu")},
         {Qt::Key_diaeresis, QStringLiteral("diaeresis")},
         {Qt::Key_Agrave, QStringLiteral("agrave")},     {Qt::Key_Ccedilla, QStringLiteral("ccedilla")},
         {Qt::Key_Egrave, QStringLiteral("egrave")},     {Qt::Key_Eacute, QStringLiteral("eacute")},

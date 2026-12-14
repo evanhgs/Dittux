@@ -70,7 +70,7 @@ Un seul workflow, [`.github/workflows/build.yml`](../.github/workflows/build.yml
 | Job | Runner | Produit |
 |---|---|---|
 | `windows` | windows-latest | `Dittux-Windows-Setup.exe` |
-| `macos` | macos-14 | `Dittux-macOS.dmg` (universel Intel + Apple Silicon, Qt embarqué) |
+| `macos` | macos-latest | `Dittux-macOS.dmg` (universel Intel + Apple Silicon, Qt embarqué) |
 | `linux-deb` | ubuntu-24.04 | `Dittux-Linux-amd64.deb` (dépendances calculées par `dpkg-shlibdeps`) |
 | `linux-appimage` | ubuntu-22.04 | `Dittux-Linux-x86_64.AppImage` (Qt embarqué, glibc ancienne = large compatibilité) |
 | `release` | ubuntu-latest | GitHub Release (push sur `master` uniquement) |
