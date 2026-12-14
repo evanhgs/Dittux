@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same branch cancels the build in progress (never on master,
+# where every push is published).
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
 env:
   QT_VERSION: '6.8.3'
 
