@@ -1,3 +1,5 @@
+> Texte d'origine du projet [Ditto](https://github.com/sabrogden/Ditto), conservé pour référence. Les liens de téléchargement ci-dessous pointent vers Ditto, pas vers Dittux : voir le [README](../README.md).
+
 # [Ditto - Clipboard Manager](https://github.com/sabrogden/Ditto/releases/download/3.25.113.0/DittoSetup_3_25_113_0.exe)
 
 ![GitHub Downloads (all assets, latest release)](https://img.shields.io/github/downloads/sabrogden/Ditto/latest/total) ![GitHub commits since latest release](https://img.shields.io/github/commits-since/sabrogden/Ditto/latest) ![GitHub contributors](https://img.shields.io/github/contributors/sabrogden/Ditto)
