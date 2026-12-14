@@ -21,7 +21,8 @@ cp -R "${BUILD_DIR}/Dittux.app" "$STAGE/"
 APP="${STAGE}/Dittux.app"
 
 "$MACDEPLOYQT" "$APP" -verbose=1
-if otool -L "${APP}/Contents/MacOS/Dittux" | grep -qE "/opt/homebrew|/usr/local/opt|/Users/"; then
+# Dependency lines only (indented): otool also prints the binary's own path.
+if otool -L "${APP}/Contents/MacOS/Dittux" | grep -E $'^\t' | grep -qE "/opt/homebrew|/usr/local/opt|/Users/"; then
     echo "Dittux.app dépend encore d'un Qt extérieur" >&2
     otool -L "${APP}/Contents/MacOS/Dittux" >&2
     exit 1
