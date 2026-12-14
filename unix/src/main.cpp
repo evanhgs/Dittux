@@ -169,6 +169,7 @@ int main(int argc, char *argv[])
         activateSelf();
         dialog.exec();
     });
+    QObject::connect(&tray, &TrayIcon::clearHistoryRequested, &window, &QuickPasteWindow::clearHistory);
     QObject::connect(&tray, &TrayIcon::quitRequested, &app, &QApplication::quit);
 
     QObject::connect(&server, &QLocalServer::newConnection, &app, [&] {

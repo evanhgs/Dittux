@@ -14,6 +14,7 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QMenu>
+#include <QMessageBox>
 #include <QScreen>
 #include <QVBoxLayout>
 
@@ -172,24 +173,67 @@ void QuickPasteWindow::deleteCurrent()
     selectRow(row);
 }
 
+void QuickPasteWindow::clearHistory()
+{
+    const qint64 count = m_db->clipCount();
+    const bool visible = isVisible();
+    if (count <= 0) {
+        if (!visible) {
+            activateSelf();
+            QMessageBox::information(nullptr, tr("Dittux"), tr("The history is already empty."));
+        }
+        return;
+    }
+    // The window hides when it loses the focus: keep it open while the dialog is up.
+    m_menuOpen = true;
+    if (!visible)
+        activateSelf();
+    const auto answer = QMessageBox::question(
+        visible ? this : nullptr, tr("Delete all clips"),
+        tr("Delete all %n copied item(s) from the history?\nThis cannot be undone.", nullptr, int(count)),
+        QMessageBox::Yes | QMessageBox::Cancel, QMessageBox::Cancel);
+    m_menuOpen = false;
+    if (answer == QMessageBox::Yes) {
+        if (m_db->deleteAll() < 0)
+            qWarning("Dittux: delete all failed: %s", qPrintable(m_db->lastError()));
+        m_search->clear();
+        m_model->setSearch(QString());
+        m_model->reload();
+    }
+    if (isVisible()) {
+        activateWindow();
+        m_search->setFocus();
+    }
+}
+
 void QuickPasteWindow::showContextMenu(const QPoint &pos)
 {
     const QModelIndex idx = m_list->indexAt(pos);
-    if (!idx.isValid())
-        return;
-    m_list->setCurrentIndex(idx);
+    if (idx.isValid())
+        m_list->setCurrentIndex(idx);
     QMenu menu(this);
-    QAction *paste = menu.addAction(tr("Paste"));
-    QAction *del = menu.addAction(tr("Delete"));
+    QAction *paste = nullptr;
+    QAction *del = nullptr;
+    if (idx.isValid()) {
+        paste = menu.addAction(tr("Paste"));
+        del = menu.addAction(tr("Delete"));
+        menu.addSeparator();
+    }
+    QAction *delAll = menu.addAction(tr("Delete all…"));
+    delAll->setEnabled(m_model->rowCount() > 0);
     m_menuOpen = true;
     QAction *chosen = menu.exec(m_list->viewport()->mapToGlobal(pos));
     m_menuOpen = false;
-    if (chosen == paste)
+    if (!chosen) {
+        if (isVisible())
+            m_search->setFocus();
+    } else if (chosen == paste) {
         pasteCurrent();
-    else if (chosen == del)
+    } else if (chosen == del) {
         deleteCurrent();
-    else if (isVisible())
-        m_search->setFocus();
+    } else if (chosen == delAll) {
+        clearHistory();
+    }
 }
 
 bool QuickPasteWindow::handleKey(QKeyEvent *e)
@@ -201,6 +245,10 @@ bool QuickPasteWindow::handleKey(QKeyEvent *e)
     // Ctrl+1..9 / Meta+1..9 (Cmd or Control on macOS)
     if ((mods & (Qt::ControlModifier | Qt::MetaModifier)) && key >= Qt::Key_1 && key <= Qt::Key_9) {
         pasteRow(key - Qt::Key_1);
+        return true;
+    }
+    if (key == Qt::Key_Delete && (mods & Qt::ShiftModifier) && (mods & Qt::ControlModifier)) {
+        clearHistory();
         return true;
     }
     if (key == Qt::Key_Delete && (mods & Qt::ShiftModifier)) {

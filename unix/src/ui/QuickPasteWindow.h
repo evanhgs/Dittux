@@ -18,6 +18,8 @@ public:
 
 public slots:
     void showAtCursor();
+    // Asks for confirmation, then deletes the whole history.
+    void clearHistory();
 
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
